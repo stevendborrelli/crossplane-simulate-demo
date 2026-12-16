@@ -1,0 +1,16 @@
+apiVersion: nop.crossplane.io/v1alpha1
+kind: NopResource
+metadata:
+  name: orders-queue
+  namespace: team-a
+spec:
+  forProvider:
+    fields:
+      type: queue
+      fifo: true
+      visibilityTimeoutSeconds: 30
+      retentionDays: 4
+    conditionAfter:
+      - time: 5s
+        conditionType: Ready
+        conditionStatus: "True"

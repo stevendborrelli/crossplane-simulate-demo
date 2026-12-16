@@ -1,0 +1,90 @@
+apiVersion: apiextensions.crossplane.io/v1
+kind: Composition
+metadata:
+  name: apps.demo.example.org
+spec:
+  compositeTypeRef:
+    apiVersion: demo.example.org/v1alpha1
+    kind: App
+  mode: Pipeline
+  # Set explicitly: crossplane CLI v2.6.0-rc.1's composition simulate reports
+  # the API server's default for this field as a removal, so an unchanged
+  # Composition would otherwise show up as changed.
+  unusedRevisionHistoryLimit: 1
+  pipeline:
+    - step: render
+      functionRef:
+        name: function-go-templating
+      input:
+        apiVersion: gotemplating.fn.crossplane.io/v1beta1
+        kind: GoTemplate
+        source: Inline
+        inline:
+          template: |
+            {{- $xr := .observed.composite.resource }}
+            {{- $name := $xr.metadata.name }}
+            {{- $size := $xr.spec.size }}
+            {{- $storage := dict "small" 20 "medium" 100 "large" 500 }}
+            {{- $class := dict "small" "db.small" "medium" "db.medium" "large" "db.xlarge" }}
+            ---
+            apiVersion: nop.crossplane.io/v1alpha1
+            kind: NopResource
+            metadata:
+              name: {{ $name }}-database
+              annotations:
+                {{ setResourceNameAnnotation "database" }}
+              labels:
+                demo.example.org/owner: {{ $xr.spec.owner }}
+            spec:
+              forProvider:
+                fields:
+                  engine: postgres
+                  version: "16"
+                  instanceClass: {{ index $class $size }}
+                  storageGB: {{ index $storage $size }}
+                  multiAZ: {{ eq $xr.spec.environment "prod" }}
+                conditionAfter:
+                  - time: 5s
+                    conditionType: Ready
+                    conditionStatus: "True"
+            ---
+            apiVersion: nop.crossplane.io/v1alpha1
+            kind: NopResource
+            metadata:
+              name: {{ $name }}-bucket
+              annotations:
+                {{ setResourceNameAnnotation "bucket" }}
+              labels:
+                demo.example.org/owner: {{ $xr.spec.owner }}
+            spec:
+              forProvider:
+                fields:
+                  versioning: {{ eq $xr.spec.environment "prod" }}
+                  lifecycleDays: 30
+                conditionAfter:
+                  - time: 5s
+                    conditionType: Ready
+                    conditionStatus: "True"
+            {{- if $xr.spec.cache }}
+            ---
+            apiVersion: nop.crossplane.io/v1alpha1
+            kind: NopResource
+            metadata:
+              name: {{ $name }}-cache
+              annotations:
+                {{ setResourceNameAnnotation "cache" }}
+              labels:
+                demo.example.org/owner: {{ $xr.spec.owner }}
+            spec:
+              forProvider:
+                fields:
+                  engine: redis
+                  nodes: {{ if eq $size "large" }}3{{ else }}1{{ end }}
+                conditionAfter:
+                  - time: 5s
+                    conditionType: Ready
+                    conditionStatus: "True"
+            {{- end }}
+    - step: ready
+      functionRef:
+        name: function-auto-ready

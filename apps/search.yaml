@@ -1,0 +1,10 @@
+apiVersion: demo.example.org/v1alpha1
+kind: App
+metadata:
+  name: search
+  namespace: team-b
+spec:
+  owner: team-b
+  size: medium
+  environment: dev
+  cache: true

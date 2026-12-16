@@ -1,0 +1,9 @@
+apiVersion: demo.example.org/v1alpha1
+kind: App
+metadata:
+  name: checkout
+  namespace: team-a
+spec:
+  owner: team-a
+  size: small
+  environment: prod

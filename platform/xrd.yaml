@@ -1,0 +1,37 @@
+apiVersion: apiextensions.crossplane.io/v2
+kind: CompositeResourceDefinition
+metadata:
+  name: apps.demo.example.org
+spec:
+  group: demo.example.org
+  names:
+    kind: App
+    plural: apps
+  scope: Namespaced
+  versions:
+    - name: v1alpha1
+      served: true
+      referenceable: true
+      schema:
+        openAPIV3Schema:
+          type: object
+          properties:
+            spec:
+              type: object
+              required: [owner]
+              properties:
+                owner:
+                  type: string
+                  description: Team that owns the app.
+                size:
+                  type: string
+                  enum: [small, medium, large]
+                  default: small
+                environment:
+                  type: string
+                  enum: [dev, prod]
+                  default: dev
+                cache:
+                  type: boolean
+                  default: false
+                  description: Give the app a cache cluster.

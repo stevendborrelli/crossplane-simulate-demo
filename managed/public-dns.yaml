@@ -1,0 +1,15 @@
+apiVersion: nop.crossplane.io/v1alpha1
+kind: NopResource
+metadata:
+  name: public-dns
+  namespace: team-b
+spec:
+  forProvider:
+    fields:
+      type: dns-zone
+      domain: search.example.com
+      ttl: 300
+    conditionAfter:
+      - time: 5s
+        conditionType: Ready
+        conditionStatus: "True"

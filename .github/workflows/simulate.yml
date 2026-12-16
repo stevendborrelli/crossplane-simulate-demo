@@ -1,0 +1,67 @@
+name: simulate
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: simulate-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  simulate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the pull request
+        uses: actions/checkout@v4
+
+      - name: Check out the base branch
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+
+      - name: Create a kind cluster
+        uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          cluster_name: simulate
+
+      - name: Install Crossplane
+        run: |
+          helm repo add crossplane-stable https://charts.crossplane.io/stable
+          helm install crossplane crossplane-stable/crossplane --version 2.5.0 \
+            --namespace crossplane-system --create-namespace --wait
+
+      # The base branch is what's "live". Each simulation below previews what
+      # merging this pull request, and applying it, would change.
+      - name: Apply the base branch as the live state
+        run: ./hack/apply-live.sh base
+
+      - name: Simulate managed resources
+        uses: stevendborrelli/crossplane-simulate@main
+        with:
+          command: resource
+          files: managed/
+          title: Managed resources
+          comment: changes
+
+      - name: Simulate apps
+        uses: stevendborrelli/crossplane-simulate@main
+        with:
+          command: xr
+          files: apps/
+          output: plan
+          title: Apps
+          comment: changes
+
+      - name: Simulate compositions
+        uses: stevendborrelli/crossplane-simulate@main
+        with:
+          command: composition
+          files: platform/composition.yaml
+          output: diff
+          title: Compositions
+          comment: changes
