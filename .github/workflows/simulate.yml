@@ -60,6 +60,9 @@ jobs:
           output: plan
           title: Apps
           comment: changes
+          # Fail the check when the apps would change, so merging needs a
+          # deliberate override.
+          fail-on: error,changes
 
       - name: Simulate compositions
         if: ${{ !cancelled() && steps.live.outcome == 'success' }}

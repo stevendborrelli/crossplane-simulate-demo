@@ -5,6 +5,6 @@ metadata:
   namespace: team-b
 spec:
   owner: team-b
-  size: medium
+  size: small
   environment: dev
   cache: true
