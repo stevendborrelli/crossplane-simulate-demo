@@ -1,0 +1,16 @@
+apiVersion: nop.crossplane.io/v1alpha1
+kind: NopResource
+metadata:
+  name: events-topic
+  namespace: team-a
+spec:
+  forProvider:
+    fields:
+      type: topic
+      partitions: 6
+      subscribers:
+        - orders-queue
+    conditionAfter:
+      - time: 5s
+        conditionType: Ready
+        conditionStatus: "True"
