@@ -44,7 +44,7 @@ jobs:
 
       - name: Simulate managed resources
         if: ${{ !cancelled() && steps.live.outcome == 'success' }}
-        uses: stevendborrelli/crossplane-simulate@main
+        uses: stevendborrelli/crossplane-simulate-action@main
         with:
           command: resource
           files: managed/
@@ -53,7 +53,7 @@ jobs:
 
       - name: Simulate apps
         if: ${{ !cancelled() && steps.live.outcome == 'success' }}
-        uses: stevendborrelli/crossplane-simulate@main
+        uses: stevendborrelli/crossplane-simulate-action@main
         with:
           command: xr
           files: apps/
@@ -66,7 +66,7 @@ jobs:
 
       - name: Simulate compositions
         if: ${{ !cancelled() && steps.live.outcome == 'success' }}
-        uses: stevendborrelli/crossplane-simulate@main
+        uses: stevendborrelli/crossplane-simulate-action@main
         with:
           command: composition
           files: platform/composition.yaml
