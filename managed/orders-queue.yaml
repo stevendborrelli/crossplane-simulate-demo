@@ -8,8 +8,8 @@ spec:
     fields:
       type: queue
       fifo: true
-      visibilityTimeoutSeconds: 30
-      retentionDays: 4
+      visibilityTimeoutSeconds: 60
+      retentionDays: 14
     conditionAfter:
       - time: 5s
         conditionType: Ready
