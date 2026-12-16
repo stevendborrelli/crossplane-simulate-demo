@@ -43,6 +43,7 @@ spec:
                   instanceClass: {{ index $class $size }}
                   storageGB: {{ index $storage $size }}
                   multiAZ: {{ eq $xr.spec.environment "prod" }}
+                  backupRetentionDays: {{ if eq $xr.spec.environment "prod" }}30{{ else }}7{{ end }}
                 conditionAfter:
                   - time: 5s
                     conditionType: Ready
@@ -60,7 +61,7 @@ spec:
               forProvider:
                 fields:
                   versioning: {{ eq $xr.spec.environment "prod" }}
-                  lifecycleDays: 30
+                  lifecycleDays: 90
                 conditionAfter:
                   - time: 5s
                     conditionType: Ready
