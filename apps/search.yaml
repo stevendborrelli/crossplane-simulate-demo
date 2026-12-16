@@ -6,5 +6,5 @@ metadata:
 spec:
   owner: team-b
   size: medium
-  environment: dev
+  environment: prod
   cache: true

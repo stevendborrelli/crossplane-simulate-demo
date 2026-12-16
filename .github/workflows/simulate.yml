@@ -57,7 +57,7 @@ jobs:
         with:
           command: xr
           files: apps/
-          output: plan
+          output: json
           title: Apps
           comment: changes
 
