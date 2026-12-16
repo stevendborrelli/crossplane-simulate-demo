@@ -1,6 +1,6 @@
 # crossplane-simulate demo
 
-Demonstrates the [crossplane-simulate](https://github.com/stevendborrelli/crossplane-simulate)
+Demonstrates the [crossplane-simulate](https://github.com/stevendborrelli/crossplane-simulate-action)
 GitHub Action, which previews what applying Crossplane changes would do and
 posts the result to the pull request, like `terraform plan`.
 
