@@ -36,11 +36,14 @@ jobs:
             --namespace crossplane-system --create-namespace --wait
 
       # The base branch is what's "live". Each simulation below previews what
-      # merging this pull request, and applying it, would change.
+      # merging this pull request, and applying it, would change. Each runs
+      # even when an earlier one fails, so every comment stays up to date.
       - name: Apply the base branch as the live state
+        id: live
         run: ./hack/apply-live.sh base
 
       - name: Simulate managed resources
+        if: ${{ !cancelled() && steps.live.outcome == 'success' }}
         uses: stevendborrelli/crossplane-simulate@main
         with:
           command: resource
@@ -49,6 +52,7 @@ jobs:
           comment: changes
 
       - name: Simulate apps
+        if: ${{ !cancelled() && steps.live.outcome == 'success' }}
         uses: stevendborrelli/crossplane-simulate@main
         with:
           command: xr
@@ -58,10 +62,12 @@ jobs:
           comment: changes
 
       - name: Simulate compositions
+        if: ${{ !cancelled() && steps.live.outcome == 'success' }}
         uses: stevendborrelli/crossplane-simulate@main
         with:
           command: composition
           files: platform/composition.yaml
           output: diff
+          args: --compact
           title: Compositions
           comment: changes
